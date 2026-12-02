@@ -63,8 +63,15 @@
   } @else {
     <div class="catalogo__grilla">
       @for (producto of productosFiltrados(); track producto.id) {
-        <app-producto-card [producto]="producto" (agregar)="agregarAlCarrito($event)" />
+        <app-producto-card [producto]="producto" [prioritaria]="$first" (agregar)="agregarAlCarrito($event)" />
       }
     </div>
+  }
+
+  @if (hayImagenesDemo()) {
+    <p>
+      Algunas fotos del catálogo demo son ilustrativas.
+      <a href="/catalogo-demo/v1/creditos.txt" target="_blank" rel="noopener">Créditos de las imágenes</a>
+    </p>
   }
 </section>

@@ -6,6 +6,7 @@ import com.phantom.api.dto.request.DetalleVentaRequestDTO;
 import com.phantom.api.entity.DetalleVenta;
 import com.phantom.api.entity.Producto;
 import com.phantom.api.entity.Venta;
+import com.phantom.api.exception.PaymentException;
 import com.phantom.api.exception.ResourceNotFoundException;
 import com.phantom.api.exception.StockInsuficienteException;
 import com.phantom.api.repository.DetalleVentaRepository;
@@ -15,6 +16,7 @@ import com.phantom.api.security.CurrentUser;
 import com.phantom.api.service.DetalleVentaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,6 +52,7 @@ public class DetalleVentaServiceImpl implements DetalleVentaService {
     public DetalleVentaDTO crear(Long ventaId, DetalleVentaRequestDTO request) {
         Venta venta = ventaRepository.findById(ventaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Venta no encontrada con el ID: " + ventaId));
+        verificarEdicion(venta);
         Producto producto = productoRepository.findById(request.getProductoId())
                 .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado con el ID: " + request.getProductoId()));
 
@@ -81,13 +84,20 @@ public class DetalleVentaServiceImpl implements DetalleVentaService {
         DetalleVenta detalle = detalleVentaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("DetalleVenta no encontrado con el ID: " + id));
 
-        productoRepository.reponerStock(detalle.getProducto().getId(), detalle.getCantidad());
-
         Venta venta = detalle.getVenta();
+        verificarEdicion(venta);
+        productoRepository.reponerStock(detalle.getProducto().getId(), detalle.getCantidad());
         venta.setTotal(venta.getTotal().subtract(detalle.getSubtotal()));
         venta.setCantidadItems(venta.getCantidadItems() - detalle.getCantidad());
 
         detalleVentaRepository.delete(detalle);
+    }
+
+    private void verificarEdicion(Venta venta) {
+        if (venta.getReferenciaPago() != null) {
+            throw new PaymentException(HttpStatus.CONFLICT, "VENTA_CON_PAGO",
+                    "Para corregir una venta con pago simulado, anula el pedido completo y registra uno nuevo.");
+        }
     }
 
     private void verificarAcceso(Venta venta) {

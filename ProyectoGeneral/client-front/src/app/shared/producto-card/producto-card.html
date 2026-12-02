@@ -3,8 +3,16 @@
 
   <a [routerLink]="['/producto', producto().id]" class="tarjeta__enlace-imagen">
     <div class="tarjeta__imagen">
-      @if (producto().imagenUrl) {
-        <img [src]="producto().imagenUrl" [alt]="producto().nombre" loading="lazy" />
+      @if (producto().imagenUrl; as url) {
+        @if (imagenFallida() !== url) {
+          <img [src]="imagenCatalogo(url, 384)" [attr.srcset]="tamanosImagen(url)"
+               sizes="(max-width: 480px) 80vw, (max-width: 780px) 45vw, 270px"
+               [alt]="producto().nombre" [attr.loading]="prioritaria() ? 'eager' : 'lazy'"
+               [attr.fetchpriority]="prioritaria() ? 'high' : null" decoding="async"
+               (error)="imagenFallida.set(url)" />
+        } @else {
+          <span class="tarjeta__inicial" aria-hidden="true">{{ inicial() }}</span>
+        }
       } @else {
         <span class="tarjeta__inicial" aria-hidden="true">{{ inicial() }}</span>
       }

@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -42,12 +43,42 @@ public class GlobalExceptionHandler {
         @ExceptionHandler(MethodArgumentNotValidException.class)
         public ResponseEntity<ErrorResponse> handleValidationErrors(MethodArgumentNotValidException ex,
                         HttpServletRequest request) {
-                String mensajeErrores = ex.getBindingResult().getFieldErrors()
-                                .stream()
-                                .map(e -> e.getField() + ": " + e.getDefaultMessage())
+                var detalles = ex.getBindingResult().getFieldErrors().stream()
+                                .map(e -> new ErrorResponse.Detalle(e.getField(), e.getDefaultMessage()))
+                                .toList();
+                String mensajeErrores = detalles.stream()
+                                .map(e -> e.campo() + ": " + e.mensaje())
                                 .collect(Collectors.joining(", "));
+                return ResponseEntity.badRequest()
+                                .body(buildBody(HttpStatus.BAD_REQUEST, "Validación Fallida", mensajeErrores, request)
+                                                .codigo("VALIDACION_FALLIDA").detalles(detalles).build());
+        }
 
-                return buildErrorResponse(HttpStatus.BAD_REQUEST, "Validación Fallida", mensajeErrores, request);
+        @ExceptionHandler(PaymentException.class)
+        public ResponseEntity<ErrorResponse> handlePayment(PaymentException ex, HttpServletRequest request) {
+                log.warn("error_pago codigo={} status={}", ex.getCode(), ex.getStatus().value());
+                return ResponseEntity.status(ex.getStatus())
+                                .body(buildBody(ex.getStatus(), ex.getStatus().getReasonPhrase(), ex.getMessage(), request)
+                                                .codigo(ex.getCode()).build());
+        }
+
+        @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+        public ResponseEntity<ErrorResponse> handleUploadSize(HttpServletRequest request) {
+                return buildErrorResponse(HttpStatus.PAYLOAD_TOO_LARGE, "Payload Too Large",
+                                "La imagen debe pesar como máximo 5 MB", request);
+        }
+
+        @ExceptionHandler(org.springframework.web.multipart.support.MissingServletRequestPartException.class)
+        public ResponseEntity<ErrorResponse> handleMissingPart(HttpServletRequest request) {
+                return buildErrorResponse(HttpStatus.BAD_REQUEST, "Bad Request",
+                                "Adjunta el archivo de imagen", request);
+        }
+
+        @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+        public ResponseEntity<ErrorResponse> handleUnsupportedMedia(HttpMediaTypeNotSupportedException ex,
+                        HttpServletRequest request) {
+                return buildErrorResponse(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Unsupported Media Type",
+                                "El cuerpo debe enviarse como JSON", request);
         }
 
         // 4. Stock Insuficiente (400)
@@ -58,11 +89,9 @@ public class GlobalExceptionHandler {
                                 ? String.join(" | ", ex.getErrores())
                                 : ex.getMessage();
 
-                return buildErrorResponse(
-                                HttpStatus.BAD_REQUEST,
-                                "Stock Insuficiente",
-                                detalle,
-                                request);
+                return ResponseEntity.badRequest().body(
+                                buildBody(HttpStatus.BAD_REQUEST, "Stock Insuficiente", detalle, request)
+                                                .codigo("STOCK_INSUFICIENTE").build());
         }
 
         // 5. Petición mal formada (JSON inválido, tipos incorrectos, parámetros faltantes) (400)
@@ -114,8 +143,7 @@ public class GlobalExceptionHandler {
         @ExceptionHandler(DataIntegrityViolationException.class)
         public ResponseEntity<ErrorResponse> handleDataIntegrity(DataIntegrityViolationException ex,
                         HttpServletRequest request) {
-                log.warn("Violación de integridad de datos en {}: {}", request.getRequestURI(),
-                                ex.getMostSpecificCause().getMessage());
+                log.warn("violacion_integridad_datos");
                 return buildErrorResponse(HttpStatus.CONFLICT, "Conflict",
                                 "La operación viola una restricción de integridad: el registro está duplicado "
                                                 + "o tiene datos relacionados",
@@ -153,14 +181,18 @@ public class GlobalExceptionHandler {
                         String errorTitle,
                         String message,
                         HttpServletRequest request) {
-                ErrorResponse error = ErrorResponse.builder()
+                return ResponseEntity.status(status).body(buildBody(status, errorTitle, message, request)
+                                .codigo(status.name()).build());
+        }
+
+        private ErrorResponse.ErrorResponseBuilder buildBody(HttpStatus status, String errorTitle, String message,
+                        HttpServletRequest request) {
+                return ErrorResponse.builder()
                                 .timestamp(OffsetDateTime.now(AppTime.ZONA))
                                 .status(status.value())
                                 .error(errorTitle)
                                 .message(message)
                                 .path(request.getRequestURI())
-                                .build();
-
-                return new ResponseEntity<>(error, status);
+                                .requestId(RequestIdFilter.getId(request));
         }
 }

@@ -15,6 +15,7 @@ export interface Venta {
   total: number;
   cantidadItems: number;
   numeroOrden: string | null;
+  referenciaPago?: string | null;
   usuario: UsuarioResumen | null;
   detalles: DetalleVenta[];
 }
@@ -30,5 +31,14 @@ export interface VentaRequest {
    * Para TRABAJADOR/ADMIN es obligatorio enviarlo; si no, la venta queda anónima.
    */
   usuarioId?: number;
+  detalles: DetalleVentaRequest[];
+}
+
+export type TarjetaPrueba = 'VISA_PRUEBA' | 'MASTERCARD_PRUEBA' | 'VISA_RECHAZADA' | 'VISA_INDISPONIBLE';
+
+export interface CheckoutRequest {
+  clave: string;
+  tarjetaPrueba: TarjetaPrueba;
+  totalMostradoCentavos: number;
   detalles: DetalleVentaRequest[];
 }

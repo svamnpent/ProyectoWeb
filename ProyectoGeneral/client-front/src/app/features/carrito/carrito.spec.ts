@@ -39,6 +39,7 @@ describe('Carrito', () => {
     items?: [Producto, number][];
   }): Promise<void> {
     localStorage.clear();
+    sessionStorage.clear();
     await TestBed.configureTestingModule({
       imports: [Carrito],
       providers: [
@@ -80,6 +81,11 @@ describe('Carrito', () => {
   async function abrir(vigentes: Producto[] = [mouse, teclado]): Promise<void> {
     pendiente('productos').flush(vigentes);
     await fixture.whenStable();
+    const selector = el.querySelector<HTMLSelectElement>('#tarjeta-ejemplo');
+    if (selector) {
+      selector.value = 'VISA_PRUEBA';
+      selector.dispatchEvent(new Event('change'));
+    }
   }
 
   const lineas = (): HTMLElement[] => Array.from(el.querySelectorAll('.linea'));
@@ -180,7 +186,7 @@ describe('Carrito', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/login'], {
       queryParams: { returnUrl: '/carrito' },
     });
-    http.expectNone(`${environment.apiUrl}/ventas`);
+    http.expectNone(`${environment.apiUrl}/pagos/checkout`);
     expect(servicio.cantidadTotal()).toBe(3);
   });
 
@@ -189,9 +195,11 @@ describe('Carrito', () => {
     await abrir();
 
     botonComprar().click();
-    const envio = pendiente('ventas', 'POST');
+    const envio = pendiente('pagos/checkout', 'POST');
     expect(envio.request.body).toEqual({
-      usuarioId: 7,
+      clave: expect.any(String),
+      tarjetaPrueba: 'VISA_PRUEBA',
+      totalMostradoCentavos: 25000,
       detalles: [
         { productoId: 1, cantidad: 2 },
         { productoId: 2, cantidad: 1 },
@@ -209,8 +217,8 @@ describe('Carrito', () => {
     await abrir();
 
     botonComprar().click();
-    pendiente('ventas', 'POST').flush(
-      { message: "Stock insuficiente para 'Mouse': solicitado 2, disponible 1" },
+    pendiente('pagos/checkout', 'POST').flush(
+      { codigo: "STOCK_INSUFICIENTE", message: "Stock insuficiente para 'Mouse': solicitado 2, disponible 1" },
       { status: 400, statusText: 'Bad Request' },
     );
     await fixture.whenStable();
@@ -221,6 +229,29 @@ describe('Carrito', () => {
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
+  it('conserva la clave tras un 503 y muestra la referencia de soporte', async () => {
+    await crear({ autenticado: true });
+    await abrir();
+
+    botonComprar().click();
+    const primero = pendiente('pagos/checkout', 'POST');
+    primero.flush(
+      { message: 'Pasarela indisponible', requestId: 'abc123' },
+      { status: 503, statusText: 'Service Unavailable' },
+    );
+    await fixture.whenStable();
+
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('abc123');
+    expect(servicio.cantidadTotal()).toBe(3);
+    botonComprar().click();
+    const segundo = pendiente('pagos/checkout', 'POST');
+    expect(segundo.request.body.clave).toBe(primero.request.body.clave);
+    segundo.flush({ id: 99, referenciaPago: 'SIM-prueba' });
+    await fixture.whenStable();
+
+    expect(router.navigate).toHaveBeenCalledWith(['/pedido', 99]);
+  });
+
   it('con una cantidad inválida no envía la compra', async () => {
     await crear({ autenticado: true });
     await abrir();
@@ -229,7 +260,7 @@ describe('Carrito', () => {
     botonComprar().click();
     await fixture.whenStable();
 
-    http.expectNone(`${environment.apiUrl}/ventas`);
+    http.expectNone(`${environment.apiUrl}/pagos/checkout`);
     expect(el.querySelector('.alerta--error')?.textContent).toContain('Corrige las cantidades');
   });
 });

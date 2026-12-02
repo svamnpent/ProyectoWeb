@@ -1,0 +1,19 @@
+groups:
+  - name: phantom-dev
+    rules:
+      - alert: ServicioSinMetricas
+        expr: up{job=~"api|payments"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Sin respuesta de {{ $labels.job }}"
+          description: "Prometheus lleva un minuto sin poder consultar el servicio."
+      - alert: CheckoutConErroresDeServidor
+        expr: sum(increase(http_server_requests_seconds_count{job="api",uri="/api/v1/pagos/checkout",status=~"5.."}[5m])) >= 3
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Revisar errores 5xx del checkout"
+          description: "Hay al menos tres respuestas 5xx del checkout en la ventana de cinco minutos."

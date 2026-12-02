@@ -2,6 +2,11 @@
 
 Este directorio es el espacio centralizado para el diseño, desarrollo e integración del proyecto principal del curso. A diferencia de las carpetas de laboratorios, este módulo reúne el trabajo conjunto o los entregables finales evaluados en la asignatura.
 
+
+## Desarrollo con SOA y pagos de prueba
+
+[Guía de arranque, checkout y observabilidad](docs/DESARROLLO-SOA.md).
+
 ---
 
 ## 📌 Objetivos del Proyecto

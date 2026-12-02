@@ -4,6 +4,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Lock;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -11,10 +13,15 @@ import org.springframework.stereotype.Repository;
 import com.phantom.api.entity.Producto;
 
 import java.math.BigDecimal;
+import java.util.Collection;
 import java.util.List;
 
 @Repository
 public interface ProductoRepository extends JpaRepository<Producto, Long> {
+
+        @Lock(LockModeType.PESSIMISTIC_WRITE)
+        @Query("SELECT p FROM Producto p WHERE p.id IN :ids ORDER BY p.id")
+        List<Producto> bloquearParaPago(@Param("ids") Collection<Long> ids);
 
         // Carga ansiosa (JOIN FETCH) para evitar el problema N+1 al listar catálogo
 
@@ -39,6 +46,11 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
                         "LOWER(p.descripcion) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
                         "LOWER(p.marca) LIKE LOWER(CONCAT('%', :keyword, '%'))")
         List<Producto> buscarConCategoriaYEtiquetas(@Param("keyword") String keyword);
+
+        @Modifying
+        @Query("UPDATE Producto p SET p.imagenUrl = :imagen WHERE p.nombre = :nombre " +
+                        "AND (p.imagenUrl IS NULL OR TRIM(p.imagenUrl) = '')")
+        int completarImagenVacia(@Param("nombre") String nombre, @Param("imagen") String imagen);
 
         // Descuento de stock ATÓMICO a nivel de BD: solo actualiza si hay stock suficiente.
         // Devuelve 1 si descontó, 0 si no había stock (evita sobreventa bajo concurrencia).

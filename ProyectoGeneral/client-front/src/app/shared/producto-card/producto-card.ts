@@ -1,7 +1,8 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Producto } from '../../core/models/catalogo.model';
+import { imagenCatalogo, tamanosImagen } from '../../core/utils/imagenes-catalogo';
 
 @Component({
   selector: 'app-producto-card',
@@ -12,9 +13,13 @@ import { Producto } from '../../core/models/catalogo.model';
 export class ProductoCard {
   /** Producto a mostrar (obligatorio). */
   readonly producto = input.required<Producto>();
+  readonly prioritaria = input(false);
   /** Se emite cuando el usuario pulsa "Agregar al carrito". */
   readonly agregar = output<Producto>();
 
+  protected readonly imagenCatalogo = imagenCatalogo;
+  protected readonly tamanosImagen = tamanosImagen;
+  protected readonly imagenFallida = signal<string | null>(null);
   protected readonly agotado = computed(() => this.producto().stock <= 0);
   protected readonly avisoStock = computed(() => {
     const stock = this.producto().stock;

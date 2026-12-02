@@ -19,6 +19,7 @@ public class VentaDTO {
     private BigDecimal total;
     private Integer cantidadItems;
     private String numeroOrden;
+    private String referenciaPago;
     private UsuarioResumenDTO usuario;
     private List<DetalleVentaDTO> detalles;
 }

@@ -32,8 +32,15 @@
   } @else if (producto(); as prod) {
     <article class="detalle__tarjeta">
       <div class="detalle__galeria">
-        @if (prod.imagenUrl) {
-          <img class="detalle__imagen" [src]="prod.imagenUrl" [alt]="prod.nombre" />
+        @if (prod.imagenUrl; as url) {
+          @if (imagenFallida() !== url) {
+            <img class="detalle__imagen" [src]="imagenCatalogo(url, 768)"
+                 [attr.srcset]="tamanosImagen(url)" sizes="(max-width: 760px) 90vw, 480px"
+                 [alt]="prod.nombre" fetchpriority="high" decoding="async"
+                 (error)="imagenFallida.set(url)" />
+          } @else {
+            <div class="detalle__imagen-vacia" aria-hidden="true"><span>{{ inicial() }}</span></div>
+          }
         } @else {
           <div class="detalle__imagen-vacia" aria-hidden="true">
             <span>{{ inicial() }}</span>

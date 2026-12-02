@@ -62,6 +62,20 @@ export class Productos extends Mantenimiento<ProductoRequest, Producto> {
       etiquetaIds: fila.etiquetas.map((e) => e.id),
     };
   }
+  protected subirImagen(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+    if (!archivo) return;
+    const datos = new FormData();
+    datos.set('archivo', archivo);
+    input.value = '';
+    void this.ejecutar(async () => {
+      const imagen = await firstValueFrom(this.http.post<{ url: string }>(this.api + '/backoffice/imagenes', datos));
+      this.formulario.imagenUrl = imagen.url;
+      this.aviso.set('Imagen optimizada. Guarda el producto para publicarla.');
+    });
+  }
+
   protected async cargar() {
     [this.categorias, this.etiquetas] = await Promise.all([
       firstValueFrom(this.http.get<Categoria[]>(this.api + '/categorias')),
