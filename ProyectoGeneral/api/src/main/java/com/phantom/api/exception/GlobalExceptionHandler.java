@@ -62,6 +62,18 @@ public class GlobalExceptionHandler {
                                                 .codigo(ex.getCode()).build());
         }
 
+        @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+        public ResponseEntity<ErrorResponse> handleUploadSize(HttpServletRequest request) {
+                return buildErrorResponse(HttpStatus.PAYLOAD_TOO_LARGE, "Payload Too Large",
+                                "La imagen debe pesar como máximo 5 MB", request);
+        }
+
+        @ExceptionHandler(org.springframework.web.multipart.support.MissingServletRequestPartException.class)
+        public ResponseEntity<ErrorResponse> handleMissingPart(HttpServletRequest request) {
+                return buildErrorResponse(HttpStatus.BAD_REQUEST, "Bad Request",
+                                "Adjunta el archivo de imagen", request);
+        }
+
         @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
         public ResponseEntity<ErrorResponse> handleUnsupportedMedia(HttpMediaTypeNotSupportedException ex,
                         HttpServletRequest request) {

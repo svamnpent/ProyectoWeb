@@ -63,7 +63,7 @@
   } @else {
     <div class="catalogo__grilla">
       @for (producto of productosFiltrados(); track producto.id) {
-        <app-producto-card [producto]="producto" (agregar)="agregarAlCarrito($event)" />
+        <app-producto-card [producto]="producto" [prioritaria]="$first" (agregar)="agregarAlCarrito($event)" />
       }
     </div>
   }

@@ -34,11 +34,11 @@ export interface VentaRequest {
   detalles: DetalleVentaRequest[];
 }
 
-export type EscenarioPago = 'APROBADO' | 'RECHAZADO' | 'INDISPONIBLE';
+export type TarjetaPrueba = 'VISA_PRUEBA' | 'MASTERCARD_PRUEBA' | 'VISA_RECHAZADA' | 'VISA_INDISPONIBLE';
 
 export interface CheckoutRequest {
   clave: string;
-  escenario: EscenarioPago;
+  tarjetaPrueba: TarjetaPrueba;
   totalMostradoCentavos: number;
   detalles: DetalleVentaRequest[];
 }

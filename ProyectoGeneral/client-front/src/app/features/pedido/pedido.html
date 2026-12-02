@@ -12,6 +12,7 @@
       </p>
       @if (pedido.referenciaPago; as referencia) {
         <p>Pago simulado aprobado · {{ referencia }}</p>
+        <p>Enviaremos la confirmación al correo de tu cuenta.</p>
       }
       <p class="pedido__fecha">{{ pedido.fecha | date: 'dd/MM/yyyy HH:mm' }}</p>
 

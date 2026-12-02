@@ -61,10 +61,12 @@ services:
       PAYMENTS_URL: http://payments:8092
       PAYMENTS_INTERNAL_TOKEN: ${PAYMENTS_INTERNAL_TOKEN:?Define PAYMENTS_INTERNAL_TOKEN en .env}
       ACTUATOR_EXPOSURE: health,info,prometheus
+      MEDIA_DIRECTORY: /var/lib/phantom/media
       LOGGING_FILE_NAME: /var/log/phantom/api.log
       SPRING_OUTPUT_ANSI_ENABLED: never
     volumes:
       - api-logs:/var/log/phantom
+      - catalog-media:/var/lib/phantom/media
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP || exit 1"]
       interval: 10s
@@ -85,6 +87,37 @@ services:
       timeout: 4s
       retries: 4
 
+  mailpit:
+    image: axllent/mailpit:v1.27.4
+    restart: unless-stopped
+    environment:
+      MP_DATABASE: /data/mailpit.db
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+    volumes:
+      - mailpit-data:/data
+
+  notifications:
+    build: ./notifications
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: ${POSTGRES_DB:-phantom_db}
+      PGUSER: ${DB_USERNAME}
+      PGPASSWORD: ${DB_PASSWORD}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_TLS: ${SMTP_TLS:-none}
+      SMTP_FROM: ${SMTP_FROM:-ventas@phantom.local}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    volumes:
+      - notification-logs:/var/log/phantom
+
   front:
     build: ./client-front
     container_name: phantom-front
@@ -104,6 +137,7 @@ services:
     volumes:
       - ./gateway/nginx.conf:/etc/nginx/conf.d/default.conf:ro
       - gateway-logs:/var/log/phantom
+      - catalog-media:/var/lib/phantom/media:ro
 
   prometheus:
     image: prom/prometheus:v3.5.0
@@ -146,6 +180,7 @@ services:
       - alloy-data:/var/lib/alloy
       - api-logs:/logs/api:ro
       - payment-logs:/logs/payments:ro
+      - notification-logs:/logs/notifications:ro
       - gateway-logs:/logs/gateway:ro
 
   grafana:
@@ -173,3 +208,6 @@ volumes:
   grafana-data:
   prometheus-data:
   alertmanager-data:
+  mailpit-data:
+  notification-logs:
+  catalog-media:

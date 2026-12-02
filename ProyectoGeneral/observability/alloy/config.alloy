@@ -2,6 +2,7 @@ local.file_match "phantom" {
   path_targets = [
     {"__path__" = "/logs/api/api.log", "service" = "api"},
     {"__path__" = "/logs/payments/payments.log", "service" = "payments"},
+    {"__path__" = "/logs/notifications/notifications.log", "service" = "notifications"},
     {"__path__" = "/logs/gateway/gateway.log", "service" = "gateway"},
     {"__path__" = "/logs/gateway/gateway-error.log", "service" = "gateway"},
   ]

@@ -81,6 +81,11 @@ describe('Carrito', () => {
   async function abrir(vigentes: Producto[] = [mouse, teclado]): Promise<void> {
     pendiente('productos').flush(vigentes);
     await fixture.whenStable();
+    const selector = el.querySelector<HTMLSelectElement>('#tarjeta-ejemplo');
+    if (selector) {
+      selector.value = 'VISA_PRUEBA';
+      selector.dispatchEvent(new Event('change'));
+    }
   }
 
   const lineas = (): HTMLElement[] => Array.from(el.querySelectorAll('.linea'));
@@ -193,7 +198,7 @@ describe('Carrito', () => {
     const envio = pendiente('pagos/checkout', 'POST');
     expect(envio.request.body).toEqual({
       clave: expect.any(String),
-      escenario: 'APROBADO',
+      tarjetaPrueba: 'VISA_PRUEBA',
       totalMostradoCentavos: 25000,
       detalles: [
         { productoId: 1, cantidad: 2 },

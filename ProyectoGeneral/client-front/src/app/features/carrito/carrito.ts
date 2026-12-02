@@ -15,12 +15,14 @@ import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { ItemCarrito } from '../../core/models/carrito.model';
 import { ApiError } from '../../core/models/api-error.model';
-import { CheckoutRequest, EscenarioPago } from '../../core/models/venta.model';
+import { CheckoutRequest, TarjetaPrueba } from '../../core/models/venta.model';
 import { AuthService } from '../../core/services/auth.service';
 import { CarritoService } from '../../core/services/carrito.service';
 import { ProductoService } from '../../core/services/producto.service';
 import { VentaService } from '../../core/services/venta.service';
 import { mensajeDeError } from '../../core/utils/http-error';
+import { imagenCatalogo } from '../../core/utils/imagenes-catalogo';
+import { TARJETAS_PRUEBA, validarTarjetaPrueba } from '../../core/utils/tarjetas-prueba';
 
 type LineaForm = FormGroup<{
   productoId: FormControl<number>;
@@ -43,6 +45,7 @@ export class Carrito {
   private readonly productoService = inject(ProductoService);
   private readonly ventaService = inject(VentaService);
   protected readonly carrito = inject(CarritoService);
+  protected readonly imagenCatalogo = imagenCatalogo;
 
   /** Un FormGroup por producto del carrito (controles dinámicos). */
   protected readonly formulario = this.fb.group({
@@ -53,7 +56,8 @@ export class Carrito {
   protected readonly enviando = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly referenciaError = signal<string | null>(null);
-  protected readonly escenarioPago = this.fb.control<EscenarioPago>('APROBADO');
+  protected readonly tarjetasPrueba = Object.entries(TARJETAS_PRUEBA);
+  protected readonly datosTarjeta = this.fb.group({ numero: '', vencimiento: '', cvc: '' });
   private intento: CheckoutRequest | null = null;
 
   protected readonly avisos = signal<string[]>([]);
@@ -71,9 +75,9 @@ export class Carrito {
     this.reconstruir();
     this.intento = this.leerIntento();
     if (this.intento) {
-      this.escenarioPago.setValue(this.intento.escenario);
+      this.cargarTarjeta(this.intento.tarjetaPrueba);
     }
-    if (this.intento && this.mismaCompra(this.solicitud())) {
+    if (this.intento && this.mismaCompra(this.solicitud(this.intento.tarjetaPrueba))) {
       this.sincronizando.set(false);
     } else {
       this.sincronizar();
@@ -122,13 +126,19 @@ export class Carrito {
       return;
     }
 
-    const solicitud = this.solicitud();
+    const tarjeta = validarTarjetaPrueba(this.datosTarjeta.getRawValue());
+    if ('error' in tarjeta) {
+      this.referenciaError.set(null);
+      this.error.set(tarjeta.error);
+      return;
+    }
+    const solicitud = this.solicitud(tarjeta.token);
     const intento = this.intento && this.mismaCompra(solicitud)
       ? this.intento
       : { ...solicitud, clave: crypto.randomUUID() };
     this.guardarIntento(intento);
     this.enviando.set(true);
-    this.escenarioPago.disable();
+    this.datosTarjeta.disable();
     this.error.set(null);
     this.referenciaError.set(null);
 
@@ -136,11 +146,12 @@ export class Carrito {
       .confirmarPago(intento)
       .pipe(finalize(() => {
         this.enviando.set(false);
-        this.escenarioPago.enable();
+        this.datosTarjeta.enable();
       }))
       .subscribe({
         next: (venta) => {
           this.guardarIntento(null);
+          this.datosTarjeta.reset();
           this.carrito.vaciar();
           void this.router.navigate(['/pedido', venta.id]);
         },
@@ -164,9 +175,19 @@ export class Carrito {
       });
   }
 
-  private solicitud(): Omit<CheckoutRequest, 'clave'> {
+  protected cargarTarjeta(codigo: string): void {
+    if (!Object.hasOwn(TARJETAS_PRUEBA, codigo)) return;
+    const year = (new Date().getFullYear() + 2).toString().slice(-2);
+    this.datosTarjeta.setValue({
+      numero: TARJETAS_PRUEBA[codigo as TarjetaPrueba].numero,
+      vencimiento: `12/${year}`,
+      cvc: '123',
+    });
+  }
+
+  private solicitud(tarjetaPrueba: TarjetaPrueba): Omit<CheckoutRequest, 'clave'> {
     return {
-      escenario: this.escenarioPago.value,
+      tarjetaPrueba,
       totalMostradoCentavos: Math.round(this.carrito.total() * 100),
       detalles: this.lineas.getRawValue().sort((a, b) => a.productoId - b.productoId),
     };
@@ -174,7 +195,7 @@ export class Carrito {
 
   private mismaCompra(solicitud: Omit<CheckoutRequest, 'clave'>): boolean {
     return this.intento !== null
-      && this.intento.escenario === solicitud.escenario
+      && this.intento.tarjetaPrueba === solicitud.tarjetaPrueba
       && this.intento.totalMostradoCentavos === solicitud.totalMostradoCentavos
       && JSON.stringify(this.intento.detalles) === JSON.stringify(solicitud.detalles);
   }
@@ -185,7 +206,18 @@ export class Carrito {
 
   private leerIntento(): CheckoutRequest | null {
     try {
-      return JSON.parse(sessionStorage.getItem(this.claveIntento()) ?? 'null') as CheckoutRequest | null;
+      const guardado = JSON.parse(sessionStorage.getItem(this.claveIntento()) ?? 'null') as
+        (CheckoutRequest & { escenario?: string }) | null;
+      if (!guardado) return null;
+      const anterior: Record<string, TarjetaPrueba> = {
+        APROBADO: 'VISA_PRUEBA',
+        RECHAZADO: 'VISA_RECHAZADA',
+        INDISPONIBLE: 'VISA_INDISPONIBLE',
+      };
+      const { escenario, ...intento } = guardado;
+      const tarjetaPrueba = intento.tarjetaPrueba ?? anterior[escenario ?? ''];
+      if (!Object.hasOwn(TARJETAS_PRUEBA, tarjetaPrueba)) return null;
+      return { ...intento, tarjetaPrueba };
     } catch {
       return null;
     }

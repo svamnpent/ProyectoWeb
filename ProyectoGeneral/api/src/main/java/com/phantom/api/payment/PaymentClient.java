@@ -51,7 +51,7 @@ public class PaymentClient {
         }
         if ("RECHAZADO".equals(decision.estado())) {
             throw new PaymentException(HttpStatus.PAYMENT_REQUIRED, "PAGO_RECHAZADO",
-                    "La pasarela rechazó el pago de prueba. Selecciona otro escenario para continuar.");
+                    "La pasarela rechazó el pago de prueba. Prueba con otra tarjeta ficticia.");
         }
         if (!"APROBADO".equals(decision.estado()) || decision.referencia() == null
                 || !decision.referencia().matches("SIM-[a-f0-9]{32}")) {

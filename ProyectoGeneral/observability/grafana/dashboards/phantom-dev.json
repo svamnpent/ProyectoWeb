@@ -237,7 +237,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "{service=~\"api|payments|gateway\"} |= `$requestId`",
+          "expr": "{service=~\"api|payments|notifications|gateway\"} |= `$requestId`",
           "datasource": {
             "type": "loki",
             "uid": "phantom-loki"

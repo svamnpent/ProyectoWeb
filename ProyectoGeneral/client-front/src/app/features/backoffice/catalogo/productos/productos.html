@@ -50,6 +50,10 @@
         <label
           >URL de imagen<input name="imagenUrl" [(ngModel)]="formulario.imagenUrl" maxlength="1000"
         /></label>
+        <label>Subir imagen para optimizar
+          <input type="file" accept="image/jpeg,image/png" (change)="subirImagen($event)" />
+          <small>JPEG o PNG de hasta 5 MB</small>
+        </label>
         <label
           >Categoría<select name="categoria" [(ngModel)]="formulario.categoriaId" required>
             <option [ngValue]="0" disabled>Seleccionar categoría</option>

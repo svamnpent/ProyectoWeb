@@ -34,8 +34,9 @@
           @for (item of carrito.items(); track item.producto.id; let i = $index) {
             <article class="linea" [formGroupName]="i">
               <div class="linea__imagen">
-                @if (item.producto.imagenUrl) {
-                  <img [src]="item.producto.imagenUrl" [alt]="item.producto.nombre" />
+                @if (item.producto.imagenUrl; as url) {
+                  <img [src]="imagenCatalogo(url, 192)" [alt]="item.producto.nombre"
+                       loading="lazy" decoding="async" />
                 } @else {
                   <span class="linea__inicial" aria-hidden="true">
                     {{ item.producto.nombre.charAt(0).toUpperCase() }}
@@ -103,14 +104,29 @@
           <dt>Total</dt>
           <dd class="resumen__total">{{ carrito.total() | currency: 'PEN' : 'S/ ' : '1.2-2' }}</dd>
         </dl>
-        <div class="pago-prueba">
-          <label for="escenario-pago">Escenario de pago simulado</label>
-          <select id="escenario-pago" [formControl]="escenarioPago">
-            <option value="APROBADO">Aprobar pago de prueba</option>
-            <option value="RECHAZADO">Simular pago rechazado</option>
-            <option value="INDISPONIBLE">Simular pasarela indisponible</option>
+        <fieldset class="pago-prueba" [formGroup]="datosTarjeta" [disabled]="enviando()">
+          <legend>Tarjeta ficticia</legend>
+          <label for="tarjeta-ejemplo">Cargar datos de prueba</label>
+          <select id="tarjeta-ejemplo" #ejemplo (change)="cargarTarjeta(ejemplo.value)">
+            <option value="">Selecciona una tarjeta</option>
+            @for (tarjeta of tarjetasPrueba; track tarjeta[0]) {
+              <option [value]="tarjeta[0]">{{ tarjeta[1].etiqueta }}</option>
+            }
           </select>
-        </div>
+          <label for="numero-prueba">Número de tarjeta ficticia</label>
+          <input id="numero-prueba" inputmode="numeric" autocomplete="off"
+                 formControlName="numero" placeholder="0000 0000 0000 0000" maxlength="23" />
+          <div class="pago-prueba__datos">
+            <label>Vencimiento
+              <input inputmode="numeric" autocomplete="off" formControlName="vencimiento"
+                     placeholder="MM/AA" maxlength="7" />
+            </label>
+            <label>Código de seguridad
+              <input type="password" inputmode="numeric" autocomplete="off" maxlength="3"
+                     formControlName="cvc" />
+            </label>
+          </div>
+        </fieldset>
         <button
           type="button"
           class="btn btn--acento btn--bloque"

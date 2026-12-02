@@ -8,6 +8,7 @@ import com.phantom.api.exception.PaymentException;
 import com.phantom.api.security.CurrentUser;
 import com.phantom.api.service.VentaService;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.MDC;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -32,7 +33,7 @@ public class CheckoutService {
         long cliente = currentUser.getId();
         var cantidades = new TreeMap<Long, Integer>();
         pedido.detalles().forEach(linea -> cantidades.merge(linea.productoId(), linea.cantidad(), Integer::sum));
-        String huella = pedido.escenario() + ":" + pedido.totalMostradoCentavos() + ":" + cantidades;
+        String huella = pedido.instrumentoIdempotente() + ":" + pedido.totalMostradoCentavos() + ":" + cantidades;
         int insertados = jdbc.update("""
                 INSERT INTO checkout_intentos (usuario_id, clave, huella)
                 VALUES (?, ?, ?) ON CONFLICT (usuario_id, clave) DO NOTHING
@@ -67,10 +68,15 @@ public class CheckoutService {
                 throw new PaymentException(HttpStatus.CONFLICT, "TOTAL_ACTUALIZADO",
                         "El precio del carrito cambió. Revisa el nuevo total antes de confirmar.");
             }
-            return pasarela.autorizar(operacion, centavos, pedido.escenario());
+            return pasarela.autorizar(operacion, centavos, pedido.escenarioValidado());
         });
         jdbc.update("UPDATE checkout_intentos SET venta_id = ? WHERE usuario_id = ? AND clave = ?",
                 venta.getId(), cliente, pedido.clave());
+        jdbc.update("""
+                INSERT INTO notificaciones_compra (venta_id, numero_orden, destinatario, total, referencia_pago, request_id)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """, venta.getId(), venta.getNumeroOrden(), venta.getUsuario().getEmail(),
+                venta.getTotal(), venta.getReferenciaPago(), MDC.get("requestId"));
         return new Resultado(venta, false);
     }
 

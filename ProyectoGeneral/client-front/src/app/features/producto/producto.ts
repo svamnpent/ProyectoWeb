@@ -7,6 +7,7 @@ import { Producto } from '../../core/models/catalogo.model';
 import { CarritoService } from '../../core/services/carrito.service';
 import { ProductoService } from '../../core/services/producto.service';
 import { mensajeDeError } from '../../core/utils/http-error';
+import { imagenCatalogo, tamanosImagen } from '../../core/utils/imagenes-catalogo';
 
 interface Aviso {
   tipo: 'exito' | 'error';
@@ -31,6 +32,9 @@ export class ProductoComponent {
   protected readonly error = signal<string | null>(null);
   protected readonly aviso = signal<Aviso | null>(null);
 
+  protected readonly imagenCatalogo = imagenCatalogo;
+  protected readonly tamanosImagen = tamanosImagen;
+  protected readonly imagenFallida = signal<string | null>(null);
   protected readonly agotado = computed(() => (this.producto()?.stock ?? 0) <= 0);
   protected readonly avisoStock = computed(() => {
     const stock = this.producto()?.stock ?? 0;
