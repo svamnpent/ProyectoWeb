@@ -15,6 +15,7 @@ export interface Venta {
   total: number;
   cantidadItems: number;
   numeroOrden: string | null;
+  referenciaPago?: string | null;
   usuario: UsuarioResumen | null;
   detalles: DetalleVenta[];
 }
@@ -30,5 +31,14 @@ export interface VentaRequest {
    * Para TRABAJADOR/ADMIN es obligatorio enviarlo; si no, la venta queda anónima.
    */
   usuarioId?: number;
+  detalles: DetalleVentaRequest[];
+}
+
+export type EscenarioPago = 'APROBADO' | 'RECHAZADO' | 'INDISPONIBLE';
+
+export interface CheckoutRequest {
+  clave: string;
+  escenario: EscenarioPago;
+  totalMostradoCentavos: number;
   detalles: DetalleVentaRequest[];
 }

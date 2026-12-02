@@ -45,7 +45,7 @@ que además documenta (en su Javadoc) y aplica quién puede cada operación.
 | `GET /auth/me` | no | sí |
 | `GET/PUT /usuarios/{id}` | no | solo la propia cuenta |
 | `/perfiles` (crear, ver, editar, borrar) | no | solo el propio |
-| `POST /ventas` (comprar, siempre a su nombre), `GET /ventas/mias` | no | sí |
+| `POST /pagos/checkout` (pago de prueba a su nombre), `GET /ventas/mias` | no | sí |
 | `GET /ventas/{id}`, `GET /ventas/{id}/detalles` | no | solo las propias |
 
 ### Zona BACK-OFFICE (`/api/v1/backoffice/...`): solo personal
@@ -55,9 +55,9 @@ que además documenta (en su Javadoc) y aplica quién puede cada operación.
 | Productos, categorías, etiquetas: crear y editar | sí | sí |
 | Productos, categorías, etiquetas: eliminar | no | sí |
 | Ventas: listar, ver, ver líneas | sí | sí |
-| Ventas: registrar venta de mostrador (`POST /ventas`, con `usuarioId` opcional) | sí | sí |
+| Ventas: registrar venta de mostrador (`POST /backoffice/ventas`, con `usuarioId` opcional) | sí | sí |
 | Ventas: anular (repone stock) | no | sí |
-| Líneas de venta: agregar / quitar | no | sí |
+| Líneas de ventas sin pago simulado: agregar / quitar | no | sí |
 | Usuarios (listar, buscar, crear, editar, cambiar rol, eliminar) y perfiles | no | sí |
 
 Un comprador recibe 403 en toda la zona back-office y un anónimo 401. La escritura del catálogo ya no existe

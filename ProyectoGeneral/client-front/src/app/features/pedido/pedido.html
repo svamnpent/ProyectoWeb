@@ -10,6 +10,9 @@
       <p class="pedido__orden">
         Pedido <strong>{{ pedido.numeroOrden }}</strong>
       </p>
+      @if (pedido.referenciaPago; as referencia) {
+        <p>Pago simulado aprobado · {{ referencia }}</p>
+      }
       <p class="pedido__fecha">{{ pedido.fecha | date: 'dd/MM/yyyy HH:mm' }}</p>
 
       <table class="pedido__tabla">

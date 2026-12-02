@@ -1,0 +1,268 @@
+{
+  "uid": "phantom-dev",
+  "title": "Phantom | SOA desarrollo",
+  "schemaVersion": 40,
+  "tags": [
+    "phantom",
+    "desarrollo"
+  ],
+  "refresh": "15s",
+  "timezone": "America/Lima",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Disponibilidad por servicio",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "phantom-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=~\"api|payments\"}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "phantom-prom"
+          },
+          "legendFormat": "{{job}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "max": 1,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Caído",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Activo",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "title": "Respuestas HTTP por código en el rango",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "phantom-prom"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 9,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "round(sum by(status) (increase(http_server_requests_seconds_count{job=\"api\",uri!~\"/actuator/.*\"}[$__range])))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "phantom-prom"
+          },
+          "legendFormat": "{{status}}",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "status": "Código HTTP",
+              "Value": "Respuestas"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Errores del checkout por minuto",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "phantom-prom"
+      },
+      "gridPos": {
+        "x": 15,
+        "y": 0,
+        "w": 9,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "60 * sum by(status) (rate(http_server_requests_seconds_count{job=\"api\",uri=\"/api/v1/pagos/checkout\",status=~\"[45]..\"}[$__rate_interval]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "phantom-prom"
+          },
+          "legendFormat": "HTTP {{status}}"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Tráfico de la API",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "phantom-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(http_server_requests_seconds_count{job=\"api\",uri!~\"/actuator/.*\"}[$__rate_interval]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "phantom-prom"
+          },
+          "legendFormat": "Peticiones/s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "title": "Latencia p95 del checkout",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "phantom-prom"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 6,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by(le)(rate(http_server_requests_seconds_bucket{job=\"api\",uri=\"/api/v1/pagos/checkout\"}[$__rate_interval])))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "phantom-prom"
+          },
+          "legendFormat": "p95"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "title": "Resultados de la pasarela por minuto",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "phantom-prom"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 6,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "60 * sum by(outcome) (rate(phantom_payment_authorizations_total[$__rate_interval]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "phantom-prom"
+          },
+          "legendFormat": "{{outcome}}"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Registros por referencia de soporte",
+      "type": "logs",
+      "datasource": {
+        "type": "loki",
+        "uid": "phantom-loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 11
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{service=~\"api|payments|gateway\"} |= `$requestId`",
+          "datasource": {
+            "type": "loki",
+            "uid": "phantom-loki"
+          }
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending"
+      }
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "type": "textbox",
+        "name": "requestId",
+        "label": "Referencia de soporte",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        }
+      }
+    ]
+  }
+}

@@ -110,6 +110,11 @@
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
+
         <!-- 13. Testing: seguridad y PostgreSQL real con Testcontainers -->
         <dependency>
             <groupId>org.springframework.security</groupId>

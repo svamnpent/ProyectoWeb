@@ -18,7 +18,11 @@ import java.util.UUID;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Base de integración con PostgreSQL y JWT. */
-@SpringBootTest
+@SpringBootTest(properties = {
+        "spring.autoconfigure.exclude=",
+        "spring.flyway.enabled=true",
+        "spring.jpa.hibernate.ddl-auto=validate"
+})
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Import(PostgresTestcontainersConfig.class)

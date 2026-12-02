@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import {
@@ -13,7 +14,8 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { ItemCarrito } from '../../core/models/carrito.model';
-import { VentaRequest } from '../../core/models/venta.model';
+import { ApiError } from '../../core/models/api-error.model';
+import { CheckoutRequest, EscenarioPago } from '../../core/models/venta.model';
 import { AuthService } from '../../core/services/auth.service';
 import { CarritoService } from '../../core/services/carrito.service';
 import { ProductoService } from '../../core/services/producto.service';
@@ -50,6 +52,10 @@ export class Carrito {
   protected readonly sincronizando = signal(true);
   protected readonly enviando = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly referenciaError = signal<string | null>(null);
+  protected readonly escenarioPago = this.fb.control<EscenarioPago>('APROBADO');
+  private intento: CheckoutRequest | null = null;
+
   protected readonly avisos = signal<string[]>([]);
   /** Mensaje de validación de la cantidad, por id de producto. */
   protected readonly erroresLinea = signal<Record<number, string>>({});
@@ -58,12 +64,20 @@ export class Carrito {
     if (!this.auth.estaAutenticado()) {
       return 'Inicia sesión para comprar';
     }
-    return this.enviando() ? 'Procesando…' : 'Confirmar compra';
+    return this.enviando() ? 'Procesando…' : 'Confirmar pago de prueba';
   });
 
   constructor() {
     this.reconstruir();
-    this.sincronizar();
+    this.intento = this.leerIntento();
+    if (this.intento) {
+      this.escenarioPago.setValue(this.intento.escenario);
+    }
+    if (this.intento && this.mismaCompra(this.solicitud())) {
+      this.sincronizando.set(false);
+    } else {
+      this.sincronizar();
+    }
   }
 
   protected get lineas(): FormArray<LineaForm> {
@@ -90,6 +104,8 @@ export class Carrito {
     this.carrito.vaciar();
     this.reconstruir();
     this.error.set(null);
+    this.referenciaError.set(null);
+    this.guardarIntento(null);
   }
 
   protected comprar(): void {
@@ -106,33 +122,88 @@ export class Carrito {
       return;
     }
 
-    const solicitud: VentaRequest = {
-      usuarioId: this.auth.usuario()?.id,
-      detalles: this.lineas
-        .getRawValue()
-        .map(({ productoId, cantidad }) => ({ productoId, cantidad })),
-    };
-
+    const solicitud = this.solicitud();
+    const intento = this.intento && this.mismaCompra(solicitud)
+      ? this.intento
+      : { ...solicitud, clave: crypto.randomUUID() };
+    this.guardarIntento(intento);
     this.enviando.set(true);
+    this.escenarioPago.disable();
     this.error.set(null);
+    this.referenciaError.set(null);
 
     this.ventaService
-      .crear(solicitud)
-      .pipe(finalize(() => this.enviando.set(false)))
+      .confirmarPago(intento)
+      .pipe(finalize(() => {
+        this.enviando.set(false);
+        this.escenarioPago.enable();
+      }))
       .subscribe({
         next: (venta) => {
+          this.guardarIntento(null);
           this.carrito.vaciar();
           void this.router.navigate(['/pedido', venta.id]);
         },
-        error: (e) => {
-          this.error.set(mensajeDeError(e, 'No se pudo completar la compra'));
-          // El stock pudo cambiar: se actualiza para que el usuario vea lo real.
-          this.sincronizar();
+        error: (e: unknown) => {
+          this.error.set(mensajeDeError(e, 'No se pudo completar el pago'));
+          if (e instanceof HttpErrorResponse) {
+            const cuerpo = e.error as Partial<ApiError> | null;
+            this.referenciaError.set(cuerpo?.requestId || e.headers.get('X-Request-ID'));
+            if (e.status > 0 && e.status < 500) {
+              this.guardarIntento(null);
+            }
+            if (
+              cuerpo?.codigo === 'STOCK_INSUFICIENTE' ||
+              cuerpo?.codigo === 'TOTAL_ACTUALIZADO' ||
+              (e.status === 404 && cuerpo?.codigo === 'NOT_FOUND')
+            ) {
+              this.sincronizar();
+            }
+          }
         },
       });
   }
 
-  // ── Privados ───────────────────────────────────────────────
+  private solicitud(): Omit<CheckoutRequest, 'clave'> {
+    return {
+      escenario: this.escenarioPago.value,
+      totalMostradoCentavos: Math.round(this.carrito.total() * 100),
+      detalles: this.lineas.getRawValue().sort((a, b) => a.productoId - b.productoId),
+    };
+  }
+
+  private mismaCompra(solicitud: Omit<CheckoutRequest, 'clave'>): boolean {
+    return this.intento !== null
+      && this.intento.escenario === solicitud.escenario
+      && this.intento.totalMostradoCentavos === solicitud.totalMostradoCentavos
+      && JSON.stringify(this.intento.detalles) === JSON.stringify(solicitud.detalles);
+  }
+
+  private claveIntento(): string {
+    return `phantom-checkout-${this.auth.usuario()?.id ?? 'visitante'}`;
+  }
+
+  private leerIntento(): CheckoutRequest | null {
+    try {
+      return JSON.parse(sessionStorage.getItem(this.claveIntento()) ?? 'null') as CheckoutRequest | null;
+    } catch {
+      return null;
+    }
+  }
+
+  private guardarIntento(intento: CheckoutRequest | null): void {
+    this.intento = intento;
+    try {
+      if (intento) {
+        sessionStorage.setItem(this.claveIntento(), JSON.stringify(intento));
+      } else {
+        sessionStorage.removeItem(this.claveIntento());
+      }
+    } catch {
+      // La clave sigue disponible en memoria si el navegador restringe el almacenamiento.
+    }
+  }
+
   private sincronizar(): void {
     if (this.carrito.items().length === 0) {
       this.sincronizando.set(false);

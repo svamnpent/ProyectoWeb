@@ -3,6 +3,7 @@ package com.phantom.api.security;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.phantom.api.config.AppTime;
 import com.phantom.api.exception.ErrorResponse;
+import com.phantom.api.exception.RequestIdFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
@@ -30,6 +31,8 @@ final class SecurityErrorWriter {
                 .error(error)
                 .message(message)
                 .path(request.getRequestURI())
+                .codigo(status == HttpStatus.UNAUTHORIZED ? "NO_AUTENTICADO" : "ACCESO_DENEGADO")
+                .requestId(RequestIdFilter.getId(request))
                 .build();
         mapper.writeValue(response.getOutputStream(), body);
     }

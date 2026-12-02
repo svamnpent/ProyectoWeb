@@ -12,7 +12,12 @@
   }
 
   @if (error(); as mensaje) {
-    <div class="alerta alerta--error" role="alert">{{ mensaje }}</div>
+    <div class="alerta alerta--error" role="alert">
+      {{ mensaje }}
+      @if (referenciaError(); as referencia) {
+        <small class="referencia-error">Referencia de soporte {{ referencia }}</small>
+      }
+    </div>
   }
 
   @if (sincronizando()) {
@@ -52,6 +57,7 @@
                     type="button"
                     class="cantidad__boton"
                     aria-label="Quitar una unidad"
+                    [disabled]="enviando()"
                     (click)="cambiarPor(i, -1)"
                   >
                     −
@@ -61,12 +67,14 @@
                     class="cantidad__input"
                     formControlName="cantidad"
                     min="1"
+                    [readOnly]="enviando()"
                     [attr.aria-label]="'Cantidad de ' + item.producto.nombre"
                   />
                   <button
                     type="button"
                     class="cantidad__boton"
                     aria-label="Agregar una unidad"
+                    [disabled]="enviando()"
                     (click)="cambiarPor(i, 1)"
                   >
                     +
@@ -81,7 +89,7 @@
                 {{ item.producto.precio * item.cantidad | currency: 'PEN' : 'S/ ' : '1.2-2' }}
               </p>
 
-              <button type="button" class="linea__quitar" (click)="quitar(i)">Quitar</button>
+              <button type="button" class="linea__quitar" [disabled]="enviando()" (click)="quitar(i)">Quitar</button>
             </article>
           }
         </div>
@@ -95,6 +103,14 @@
           <dt>Total</dt>
           <dd class="resumen__total">{{ carrito.total() | currency: 'PEN' : 'S/ ' : '1.2-2' }}</dd>
         </dl>
+        <div class="pago-prueba">
+          <label for="escenario-pago">Escenario de pago simulado</label>
+          <select id="escenario-pago" [formControl]="escenarioPago">
+            <option value="APROBADO">Aprobar pago de prueba</option>
+            <option value="RECHAZADO">Simular pago rechazado</option>
+            <option value="INDISPONIBLE">Simular pasarela indisponible</option>
+          </select>
+        </div>
         <button
           type="button"
           class="btn btn--acento btn--bloque"
@@ -103,7 +119,7 @@
         >
           {{ etiquetaCompra() }}
         </button>
-        <button type="button" class="btn btn--contorno btn--bloque" (click)="vaciar()">
+        <button type="button" class="btn btn--contorno btn--bloque" [disabled]="enviando()" (click)="vaciar()">
           Vaciar carrito
         </button>
       </aside>

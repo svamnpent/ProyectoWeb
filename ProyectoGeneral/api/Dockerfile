@@ -13,7 +13,7 @@ FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
 # Ejecutar como usuario sin privilegios
-RUN addgroup -S app && adduser -S app -G app
+RUN addgroup -S app && adduser -S app -G app && mkdir -p /var/log/phantom && chown app:app /var/log/phantom
 COPY --from=build /app/target/*.jar app.jar
 USER app
 

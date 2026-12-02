@@ -35,6 +35,9 @@ public class Venta {
     @Column(name = "numero_orden", nullable = false, unique = true, length = 30)
     private String numeroOrden;
 
+    @Column(name = "referencia_pago", length = 36, unique = true)
+    private String referenciaPago;
+
     // Relación Many-to-One con Usuario (opcional: compra anónima)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id")
