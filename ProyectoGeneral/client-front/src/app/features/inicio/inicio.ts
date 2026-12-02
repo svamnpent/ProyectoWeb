@@ -31,6 +31,9 @@ export class Inicio {
 
   protected readonly categoriaSeleccionada = signal<number | null>(null);
   protected readonly busqueda = signal('');
+  protected readonly hayImagenesDemo = computed(() =>
+    this.productos().some((producto) => producto.imagenUrl?.startsWith('/catalogo-demo/v1/')),
+  );
 
   /** Filtra en el cliente por categoría y por texto (nombre o marca). */
   protected readonly productosFiltrados = computed(() => {

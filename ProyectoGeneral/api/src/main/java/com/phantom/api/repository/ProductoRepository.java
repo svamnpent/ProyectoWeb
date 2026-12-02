@@ -47,6 +47,11 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
                         "LOWER(p.marca) LIKE LOWER(CONCAT('%', :keyword, '%'))")
         List<Producto> buscarConCategoriaYEtiquetas(@Param("keyword") String keyword);
 
+        @Modifying
+        @Query("UPDATE Producto p SET p.imagenUrl = :imagen WHERE p.nombre = :nombre " +
+                        "AND (p.imagenUrl IS NULL OR TRIM(p.imagenUrl) = '')")
+        int completarImagenVacia(@Param("nombre") String nombre, @Param("imagen") String imagen);
+
         // Descuento de stock ATÓMICO a nivel de BD: solo actualiza si hay stock suficiente.
         // Devuelve 1 si descontó, 0 si no había stock (evita sobreventa bajo concurrencia).
         @Modifying

@@ -18,6 +18,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 
 /** Carga datos de demostración en una tienda sin categorías. */
 @Slf4j
@@ -26,6 +27,26 @@ import java.util.List;
 public class DemoDataSeeder implements ApplicationRunner, Ordered {
 
     public static final String DEMO_PASSWORD = "Demo12345";
+
+    private static final String RUTA_IMAGENES = "/catalogo-demo/v1/";
+    private static final Map<String, String> IMAGENES = Map.ofEntries(
+            Map.entry("Laptop Lenovo IdeaPad 15", "lenovo-ideapad.webp"),
+            Map.entry("MacBook Air M2 13\"", "macbook-air.webp"),
+            Map.entry("Laptop HP Pavilion 14", "hp-pavilion.webp"),
+            Map.entry("Samsung Galaxy A54 5G", "galaxy-a54.webp"),
+            Map.entry("iPhone 15 128GB", "iphone-15.webp"),
+            Map.entry("Xiaomi Redmi Note 13", "redmi-note.webp"),
+            Map.entry("Audífonos Sony WH-1000XM5", "sony-audifonos.webp"),
+            Map.entry("Parlante JBL Flip 6", "jbl-flip.webp"),
+            Map.entry("Audífonos con cable básicos", "audifonos-con-cable.webp"),
+            Map.entry("Mouse Logitech G203", "logitech-mouse.webp"),
+            Map.entry("Teclado mecánico Redragon Kumara", "teclado-mecanico.webp"),
+            Map.entry("Control Xbox Wireless", "xbox-control.webp"),
+            Map.entry("Tarjeta de video RTX 4060", "rtx-4060.webp"),
+            Map.entry("Cargador USB-C 65W", "cargador-usb-c.webp"),
+            Map.entry("Mochila para laptop 15.6\"", "mochila.webp"),
+            Map.entry("Cable HDMI 2.1 de 2 m", "cable-hdmi.webp")
+    );
 
     private final CategoriaRepository categoriaRepository;
     private final EtiquetaRepository etiquetaRepository;
@@ -61,7 +82,7 @@ public class DemoDataSeeder implements ApplicationRunner, Ordered {
     @Transactional
     public void run(ApplicationArguments args) {
         if (categoriaRepository.count() > 0) {
-            log.info("Datos demo: ya existen categorías, no se carga nada");
+            agregarImagenesDemoExistentes();
             return;
         }
 
@@ -150,6 +171,25 @@ public class DemoDataSeeder implements ApplicationRunner, Ordered {
 
     // ------------------------------------------------------------------ helpers
 
+    private void agregarImagenesDemoExistentes() {
+        boolean catalogoDemo = ventaRepository.findByNumeroOrden("DEMO-0001")
+                .map(Venta::getUsuario)
+                .filter(usuario -> "maria.quispe@demo.local".equalsIgnoreCase(usuario.getEmail()))
+                .isPresent();
+        if (!catalogoDemo) {
+            log.info("Datos demo: ya existen categorías, no se carga el catálogo");
+            return;
+        }
+
+        int actualizadas = IMAGENES.entrySet().stream()
+                .mapToInt(imagen -> productoRepository.completarImagenVacia(
+                        imagen.getKey(), RUTA_IMAGENES + imagen.getValue()))
+                .sum();
+        if (actualizadas > 0) {
+            log.info("Datos demo: agregadas {} imágenes de catálogo", actualizadas);
+        }
+    }
+
     private record Linea(Producto producto, int cantidad) {
     }
 
@@ -169,6 +209,7 @@ public class DemoDataSeeder implements ApplicationRunner, Ordered {
                 .precio(new BigDecimal(precio))
                 .stock(stock)
                 .marca(marca)
+                .imagenUrl(RUTA_IMAGENES + IMAGENES.get(nombre))
                 .categoria(categoria)
                 .etiquetas(new LinkedHashSet<>(List.of(etiquetas)))
                 .build();
