@@ -18,12 +18,13 @@ describe('App', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('muestra la marca y el botón Ingresar cuando no hay sesión', async () => {
+  it('muestra la marca, Ingresar y Crear cuenta cuando no hay sesión', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
 
     expect(compiled.querySelector('.encabezado__marca')?.getAttribute('aria-label')).toContain('PHANTOM');
     expect(compiled.querySelector('.encabezado__ingresar')?.textContent).toContain('Ingresar');
+    expect(compiled.querySelector('.encabezado__registro')?.textContent).toContain('Crear cuenta');
   });
 });
