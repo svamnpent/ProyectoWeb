@@ -1,11 +1,61 @@
 <section class="portada">
-  <div class="contenedor">
-    <h1 class="portada__titulo">Tu tienda gamer</h1>
-    <p class="portada__texto">Videojuegos, consolas, periféricos y coleccionables.</p>
+  <div class="contenedor portada__contenido">
+    <div class="portada__principal">
+      <span class="portada__etiqueta">Hardware · Consolas · Periféricos</span>
+      <h1 class="portada__titulo">Tu tienda gamer</h1>
+      <p class="portada__texto">
+        Videojuegos, consolas, periféricos y coleccionables con disponibilidad verificada en tiempo
+        real.
+      </p>
+      <div class="portada__acciones">
+        <a class="btn btn--acento" href="#catalogo">Explorar catálogo</a>
+        @if (!auth.estaAutenticado()) {
+          <a class="btn btn--contorno portada__cta-secundario" routerLink="/registro">
+            Crear cuenta
+          </a>
+        } @else {
+          <a class="btn btn--contorno portada__cta-secundario" routerLink="/perfil">Mi perfil</a>
+        }
+      </div>
+    </div>
   </div>
 </section>
 
-<section class="catalogo contenedor">
+<section class="beneficios" aria-label="Ventajas de compra">
+  <div class="contenedor beneficios__grilla">
+    <div class="beneficios__item">
+      <strong>Envíos a todo el país</strong>
+      <span>Despacho rápido y seguimiento desde tu perfil</span>
+    </div>
+    <div class="beneficios__item">
+      <strong>Stock en tiempo real</strong>
+      <span>Disponibilidad validada antes de confirmar tu compra</span>
+    </div>
+    <div class="beneficios__item">
+      <strong>Garantía oficial</strong>
+      <span>Equipos sellados y soporte técnico especializado</span>
+    </div>
+  </div>
+</section>
+
+<section id="catalogo" class="catalogo contenedor">
+  <div class="catalogo__cabecera">
+    <div>
+      <h2 class="catalogo__titulo">Catálogo</h2>
+      @if (!cargando() && !error()) {
+        <p class="catalogo__resumen">
+          Mostrando {{ productosFiltrados().length }} de {{ productos().length }} productos
+        </p>
+      }
+    </div>
+
+    @if (hayFiltrosActivos()) {
+      <button type="button" class="catalogo__limpiar" (click)="limpiarFiltros()">
+        Limpiar filtros
+      </button>
+    }
+  </div>
+
   <div class="catalogo__filtros">
     <div class="catalogo__categorias" role="group" aria-label="Filtrar por categoría">
       <button
@@ -28,14 +78,28 @@
       }
     </div>
 
-    <input
-      class="campo__input catalogo__buscador"
-      type="search"
-      placeholder="Buscar por nombre o marca…"
-      aria-label="Buscar productos"
-      [value]="busqueda()"
-      (input)="alBuscar($event)"
-    />
+    <div class="catalogo__controles">
+      <input
+        class="campo__input catalogo__buscador"
+        type="search"
+        placeholder="Buscar por nombre o marca…"
+        aria-label="Buscar productos"
+        [value]="busqueda()"
+        (input)="alBuscar($event)"
+      />
+      <select
+        class="campo__input catalogo__orden"
+        aria-label="Ordenar productos"
+        [value]="orden()"
+        (change)="alOrdenar($event)"
+      >
+        <option value="predeterminado">Orden predeterminado</option>
+        <option value="precio-asc">Menor precio</option>
+        <option value="precio-desc">Mayor precio</option>
+        <option value="nombre-asc">Nombre (A–Z)</option>
+        <option value="disponibles">Disponibles primero</option>
+      </select>
+    </div>
   </div>
 
   @if (aviso(); as mensaje) {
@@ -50,7 +114,17 @@
   }
 
   @if (cargando()) {
-    <p class="catalogo__estado">Cargando productos…</p>
+    <p class="catalogo__estado catalogo__estado--sr" role="status">Cargando productos…</p>
+    <div class="catalogo__grilla" aria-hidden="true">
+      @for (item of esqueletos; track item) {
+        <div class="esqueleto">
+          <div class="esqueleto__bloque esqueleto__bloque--img"></div>
+          <div class="esqueleto__bloque esqueleto__bloque--titulo"></div>
+          <div class="esqueleto__bloque esqueleto__bloque--precio"></div>
+          <div class="esqueleto__bloque esqueleto__bloque--btn"></div>
+        </div>
+      }
+    </div>
   } @else if (error(); as mensajeError) {
     <div class="alerta alerta--error" role="alert">
       {{ mensajeError }}
@@ -59,19 +133,32 @@
       </button>
     </div>
   } @else if (productosFiltrados().length === 0) {
-    <p class="catalogo__estado">No encontramos productos con esos filtros.</p>
+    <div class="catalogo__vacio">
+      <p>No encontramos productos con esos filtros.</p>
+      @if (hayFiltrosActivos()) {
+        <button type="button" class="btn btn--contorno" (click)="limpiarFiltros()">
+          Ver todo el catálogo
+        </button>
+      }
+    </div>
   } @else {
     <div class="catalogo__grilla">
       @for (producto of productosFiltrados(); track producto.id) {
-        <app-producto-card [producto]="producto" [prioritaria]="$first" (agregar)="agregarAlCarrito($event)" />
+        <app-producto-card
+          [producto]="producto"
+          [prioritaria]="$first"
+          (agregar)="agregarAlCarrito($event)"
+        />
       }
     </div>
   }
 
   @if (hayImagenesDemo()) {
-    <p>
+    <p class="catalogo__creditos">
       Algunas fotos del catálogo demo son ilustrativas.
-      <a href="/catalogo-demo/v1/creditos.txt" target="_blank" rel="noopener">Créditos de las imágenes</a>
+      <a href="/catalogo-demo/v1/creditos.txt" target="_blank" rel="noopener"
+        >Créditos de las imágenes</a
+      >
     </p>
   }
 </section>

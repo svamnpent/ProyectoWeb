@@ -65,6 +65,7 @@
 
   &__sesion {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: $espacio-3;
   }
@@ -114,6 +115,12 @@
       color: $color-oscuro;
     }
   }
+
+  &__ingresar,
+  &__registro {
+    padding: $espacio-1 $espacio-4;
+    font-size: 0.9rem;
+  }
 }
 
 .contenido {
@@ -121,9 +128,69 @@
 }
 
 .pie {
-  padding-block: $espacio-5;
+  padding-top: $espacio-6;
+  padding-bottom: $espacio-5;
   background: $color-oscuro;
-  color: $color-texto-suave;
+  color: rgba(255, 255, 255, 0.72);
   font-size: 0.875rem;
-  text-align: center;
+
+  &__contenido {
+    display: grid;
+    gap: $espacio-5;
+    padding-bottom: $espacio-5;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+
+    @include desde('md') {
+      grid-template-columns: 1.5fr 1fr 1fr;
+    }
+  }
+
+  &__marca {
+    display: inline-block;
+    margin-bottom: $espacio-2;
+    color: #ffffff;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+
+  &__descripcion {
+    margin: 0;
+    max-width: 34ch;
+    line-height: 1.6;
+  }
+
+  &__titulo {
+    margin: 0 0 $espacio-3;
+    color: #ffffff;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  &__lista {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: $espacio-2;
+
+    a {
+      color: rgba(255, 255, 255, 0.72);
+
+      &:hover {
+        color: #ffffff;
+      }
+    }
+  }
+
+  &__base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: $espacio-2;
+    padding-top: $espacio-4;
+    color: $color-texto-suave;
+    font-size: 0.8125rem;
+  }
 }

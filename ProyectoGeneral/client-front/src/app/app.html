@@ -12,6 +12,10 @@
       <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">
         Inicio
       </a>
+      <a routerLink="/" fragment="catalogo">Catálogo</a>
+      @if (auth.estaAutenticado()) {
+        <a routerLink="/perfil" routerLinkActive="activo">Mi perfil</a>
+      }
       @if (auth.esStaff()) {
         <a routerLink="/backoffice" routerLinkActive="activo">Back-office</a>
       }
@@ -42,6 +46,7 @@
         </button>
       } @else {
         <a class="btn btn--contorno encabezado__ingresar" routerLink="/login">Ingresar</a>
+        <a class="btn btn--acento encabezado__registro" routerLink="/registro">Crear cuenta</a>
       }
     </div>
   </div>
@@ -52,5 +57,40 @@
 </main>
 
 <footer class="pie">
-  <div class="contenedor">© {{ anio }} PHANTOM. Todos los derechos reservados.</div>
+  <div class="contenedor pie__contenido">
+    <div class="pie__columna">
+      <span class="pie__marca">PHANTOM</span>
+      <p class="pie__descripcion">
+        Tienda especializada en videojuegos, consolas, periféricos y hardware gamer con stock
+        actualizado.
+      </p>
+    </div>
+
+    <div class="pie__columna">
+      <h2 class="pie__titulo">Tienda</h2>
+      <ul class="pie__lista">
+        <li><a routerLink="/" fragment="catalogo">Catálogo de productos</a></li>
+        <li><a routerLink="/carrito">Mi carrito ({{ carrito.cantidadTotal() }})</a></li>
+        @if (auth.estaAutenticado()) {
+          <li><a routerLink="/perfil">Mi perfil y pedidos</a></li>
+        } @else {
+          <li><a routerLink="/login">Iniciar sesión</a></li>
+          <li><a routerLink="/registro">Crear cuenta</a></li>
+        }
+      </ul>
+    </div>
+
+    <div class="pie__columna">
+      <h2 class="pie__titulo">Compra segura</h2>
+      <ul class="pie__lista pie__lista--info">
+        <li>Envíos a todo el país</li>
+        <li>Garantía en hardware oficial</li>
+        <li>Atención: soporte&#64;phantom.local</li>
+      </ul>
+    </div>
+  </div>
+  <div class="contenedor pie__base">
+    <span>© {{ anio }} PHANTOM. Todos los derechos reservados.</span>
+    <span></span>
+  </div>
 </footer>

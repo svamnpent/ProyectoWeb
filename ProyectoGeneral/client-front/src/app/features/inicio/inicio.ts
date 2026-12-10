@@ -1,6 +1,8 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { Categoria, Producto } from '../../core/models/catalogo.model';
+import { AuthService } from '../../core/services/auth.service';
 import { CarritoService } from '../../core/services/carrito.service';
 import { CategoriaService } from '../../core/services/categoria.service';
 import { ProductoService } from '../../core/services/producto.service';
@@ -12,9 +14,16 @@ interface Aviso {
   texto: string;
 }
 
+export type OrdenCatalogo =
+  | 'predeterminado'
+  | 'precio-asc'
+  | 'precio-desc'
+  | 'nombre-asc'
+  | 'disponibles';
+
 @Component({
   selector: 'app-inicio',
-  imports: [ProductoCard],
+  imports: [ProductoCard, RouterLink],
   templateUrl: './inicio.html',
   styleUrl: './inicio.scss',
 })
@@ -22,6 +31,7 @@ export class Inicio {
   private readonly productoService = inject(ProductoService);
   private readonly categoriaService = inject(CategoriaService);
   private readonly carrito = inject(CarritoService);
+  protected readonly auth = inject(AuthService);
 
   protected readonly productos = signal<Producto[]>([]);
   protected readonly categorias = signal<Categoria[]>([]);
@@ -31,22 +41,52 @@ export class Inicio {
 
   protected readonly categoriaSeleccionada = signal<number | null>(null);
   protected readonly busqueda = signal('');
+  protected readonly orden = signal<OrdenCatalogo>('predeterminado');
+  protected readonly esqueletos = [1, 2, 3, 4, 5, 6, 7, 8];
+
   protected readonly hayImagenesDemo = computed(() =>
     this.productos().some((producto) => producto.imagenUrl?.startsWith('/catalogo-demo/v1/')),
   );
+  protected readonly totalDisponibles = computed(
+    () => this.productos().filter((producto) => producto.stock > 0).length,
+  );
+  protected readonly hayFiltrosActivos = computed(
+    () =>
+      this.categoriaSeleccionada() !== null ||
+      this.busqueda().trim() !== '' ||
+      this.orden() !== 'predeterminado',
+  );
 
-  /** Filtra en el cliente por categoría y por texto (nombre o marca). */
+  /** Filtra en el cliente por categoría/texto y ordena según el criterio elegido. */
   protected readonly productosFiltrados = computed(() => {
     const categoriaId = this.categoriaSeleccionada();
     const texto = this.busqueda().trim().toLowerCase();
+    const ordenActual = this.orden();
 
-    return this.productos().filter((p) => {
+    const filtrados = this.productos().filter((p) => {
       const coincideCategoria = categoriaId === null || p.categoria.id === categoriaId;
       const coincideTexto =
         texto === '' ||
         p.nombre.toLowerCase().includes(texto) ||
         (p.marca ?? '').toLowerCase().includes(texto);
       return coincideCategoria && coincideTexto;
+    });
+
+    if (ordenActual === 'predeterminado') {
+      return filtrados;
+    }
+
+    return [...filtrados].sort((a, b) => {
+      switch (ordenActual) {
+        case 'precio-asc':
+          return a.precio - b.precio;
+        case 'precio-desc':
+          return b.precio - a.precio;
+        case 'nombre-asc':
+          return a.nombre.localeCompare(b.nombre, 'es');
+        case 'disponibles':
+          return Number(b.stock > 0) - Number(a.stock > 0) || b.stock - a.stock;
+      }
     });
   });
 
@@ -83,6 +123,16 @@ export class Inicio {
 
   protected alBuscar(evento: Event): void {
     this.busqueda.set((evento.target as HTMLInputElement).value);
+  }
+
+  protected alOrdenar(evento: Event): void {
+    this.orden.set((evento.target as HTMLSelectElement).value as OrdenCatalogo);
+  }
+
+  protected limpiarFiltros(): void {
+    this.categoriaSeleccionada.set(null);
+    this.busqueda.set('');
+    this.orden.set('predeterminado');
   }
 
   protected agregarAlCarrito(producto: Producto): void {
