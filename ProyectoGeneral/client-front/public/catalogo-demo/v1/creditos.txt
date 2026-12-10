@@ -1,0 +1,134 @@
+Créditos de las fotografías del catálogo demo
+
+Fotografías de Wikimedia Commons. Cada ficha enlaza la licencia aplicable a la foto.
+Tratamiento común: ajuste de tamaño, conversión a WebP y retirada de metadatos.
+Las fotos ilustrativas muestran la familia o el tipo de producto indicado.
+Las marcas y nombres identifican los productos representados.
+
+Laptop Lenovo IdeaPad 15 — lenovo-ideapad.webp
+Foto ilustrativa. Lenovo IdeaPad de la misma familia.
+Obra original: Lenovo Ideapad (IMG 20200120 161750).jpg
+Autoría: Matti Blume
+Ficha original: https://commons.wikimedia.org/wiki/File:Lenovo_Ideapad_%28IMG_20200120_161750%29.jpg
+Licencia: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0/deed.en
+Cambios: Redimensionada y convertida a WebP.
+
+MacBook Air M2 13" — macbook-air.webp
+Foto del producto indicado.
+Obra original: MacBook Air (A2681) Interface.jpg
+Autoría: メイド理世
+Ficha original: https://commons.wikimedia.org/wiki/File:MacBook_Air_%28A2681%29_Interface.jpg
+Licencia: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
+Cambios: Redimensionada y convertida a WebP.
+
+Laptop HP Pavilion 14 — hp-pavilion.webp
+Foto ilustrativa. HP Pavilion de otra generación.
+Obra original: HP Pavilion (laptop).jpg
+Autoría: LupisSM
+Ficha original: https://commons.wikimedia.org/wiki/File:HP_Pavilion_%28laptop%29.jpg
+Licencia: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
+Cambios: Redimensionada y convertida a WebP.
+
+Samsung Galaxy A54 5G — galaxy-a54.webp
+Foto del producto indicado.
+Obra original: Samsung Galaxy A54 5G 2023.jpg
+Autoría: Captainmorlypogi1959
+Ficha original: https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_A54_5G_2023.jpg
+Licencia: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
+Cambios: Redimensionada y convertida a WebP.
+
+iPhone 15 128GB — iphone-15.webp
+Foto del producto indicado.
+Obra original: IPhone 15.jpg
+Autoría: Kyu3
+Ficha original: https://commons.wikimedia.org/wiki/File:IPhone_15.jpg
+Licencia: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
+Cambios: Redimensionada y convertida a WebP.
+
+Xiaomi Redmi Note 13 — redmi-note.webp
+Foto ilustrativa. Xiaomi Redmi Note de otra generación.
+Obra original: Xiaomi Redmi Note.JPG
+Autoría: Ilya Plekhanov
+Ficha original: https://commons.wikimedia.org/wiki/File:Xiaomi_Redmi_Note.JPG
+Licencia: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
+Cambios: Redimensionada y convertida a WebP.
+
+Audífonos Sony WH-1000XM5 — sony-audifonos.webp
+Foto ilustrativa. Sony WH-1000XM3.
+Obra original: Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.5.jpg
+Autoría: www.digitalpush.net
+Ficha original: https://commons.wikimedia.org/wiki/File:Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.5.jpg
+Licencia: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0
+Cambios: Redimensionada y convertida a WebP.
+
+Parlante JBL Flip 6 — jbl-flip.webp
+Foto ilustrativa. JBL Flip 5.
+Obra original: JBL speaker, 2021.jpg
+Autoría: Ssu
+Ficha original: https://commons.wikimedia.org/wiki/File:JBL_speaker%2C_2021.jpg
+Licencia: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
+Cambios: Redimensionada y convertida a WebP.
+
+Audífonos con cable básicos — audifonos-con-cable.webp
+Foto ilustrativa. Audífonos genéricos con cable.
+Obra original: Earbud wires.jpg
+Autoría: Jerikasb
+Ficha original: https://commons.wikimedia.org/wiki/File:Earbud_wires.jpg
+Licencia: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
+Cambios: Redimensionada y convertida a WebP.
+
+Mouse Logitech G203 — logitech-mouse.webp
+Foto ilustrativa. Logitech G502 Hero.
+Obra original: G502 Hero.jpg
+Autoría: Spiileer
+Ficha original: https://commons.wikimedia.org/wiki/File:G502_Hero.jpg
+Licencia: CC0 — https://creativecommons.org/publicdomain/zero/1.0/deed.en
+Cambios: Redimensionada y convertida a WebP.
+
+Teclado mecánico Redragon Kumara — teclado-mecanico.webp
+Foto ilustrativa. Teclado mecánico Redragon.
+Obra original: Redragon - 52795210242.jpg
+Autoría: Triple-green
+Ficha original: https://commons.wikimedia.org/wiki/File:Redragon_-_52795210242.jpg
+Licencia: CC BY 2.0 — https://creativecommons.org/licenses/by/2.0
+Cambios: Redimensionada y convertida a WebP.
+
+Control Xbox Wireless — xbox-control.webp
+Foto del producto indicado.
+Obra original: Xbox wireless Controller - 1.jpg
+Autoría: Kyu3a
+Ficha original: https://commons.wikimedia.org/wiki/File:Xbox_wireless_Controller_-_1.jpg
+Licencia: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
+Cambios: Redimensionada y convertida a WebP.
+
+Tarjeta de video RTX 4060 — rtx-4060.webp
+Foto ilustrativa. Zotac GeForce RTX 3060.
+Obra original: Zotac GeForce RTX 3060 12GB VRAM LHR video card.jpg
+Autoría: Qurren
+Ficha original: https://commons.wikimedia.org/wiki/File:Zotac_GeForce_RTX_3060_12GB_VRAM_LHR_video_card.jpg
+Licencia: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
+Cambios: Redimensionada y convertida a WebP.
+
+Cargador USB-C 65W — cargador-usb-c.webp
+Foto ilustrativa. Anker 511 GaN, 30 W.
+Obra original: Silicon vs GaN 30W USB-C chargers.jpg
+Autoría: 4300streetcar
+Ficha original: https://commons.wikimedia.org/wiki/File:Silicon_vs_GaN_30W_USB-C_chargers.jpg
+Licencia: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0
+Cambios: Recortada para destacar el cargador Anker, redimensionada y convertida a WebP.
+
+Mochila para laptop 15.6" — mochila.webp
+Foto ilustrativa. Mochila Eastpak.
+Obra original: Eastpak Sugarbush backpack black.jpg
+Autoría: Ubcule
+Ficha original: https://commons.wikimedia.org/wiki/File:Eastpak_Sugarbush_backpack_black.jpg
+Licencia: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
+Cambios: Redimensionada y convertida a WebP.
+
+Cable HDMI 2.1 de 2 m — cable-hdmi.webp
+Foto ilustrativa. Conector HDMI estándar.
+Obra original: HDMI-Connector.jpg
+Autoría: Evan-Amos
+Ficha original: https://commons.wikimedia.org/wiki/File:HDMI-Connector.jpg
+Licencia: Public domain — https://commons.wikimedia.org/wiki/File:HDMI-Connector.jpg
+Cambios: Redimensionada y convertida a WebP.

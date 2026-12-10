@@ -1,6 +1,7 @@
 package com.phantom.api.controller;
 
 import com.phantom.api.exception.GlobalExceptionHandler;
+import com.phantom.api.media.ProductImages;
 import com.phantom.api.service.*;
 import com.phantom.api.support.WebMvcSecurityTestConfig;
 import org.junit.jupiter.api.DisplayName;
@@ -48,6 +49,7 @@ class SecurityEndpointsTest {
     @MockBean private VentaService ventaService;
     @MockBean private AuditoriaService auditoriaService;
     @MockBean private AuthService authService;
+    @MockBean private ProductImages productImages;
 
     private static final String PRODUCTO = "{\"nombre\":\"Laptop\",\"precio\":10.50,\"stock\":3,\"categoriaId\":1}";
     private static final String CATEGORIA = "{\"nombre\":\"Hogar\"}";

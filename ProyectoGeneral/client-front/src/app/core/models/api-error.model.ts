@@ -3,6 +3,9 @@ export interface ApiError {
   timestamp: string;
   status: number;
   error: string;
-  message: string; // en errores de validación vienen concatenados
+  message: string;
   path: string;
+  codigo?: string;
+  requestId?: string;
+  detalles?: { campo: string; mensaje: string }[];
 }

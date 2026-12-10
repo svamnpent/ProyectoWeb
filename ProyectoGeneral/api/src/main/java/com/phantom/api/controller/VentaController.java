@@ -3,6 +3,8 @@ package com.phantom.api.controller;
 import com.phantom.api.dto.VentaDTO;
 import com.phantom.api.dto.request.VentaRequestDTO;
 import com.phantom.api.service.VentaService;
+import com.phantom.api.exception.PaymentException;
+import org.springframework.beans.factory.annotation.Value;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -19,6 +21,12 @@ public class VentaController {
 
     private final VentaService ventaService;
 
+    @Value("${app.sales.legacy-direct-enabled:false}")
+    private boolean ventaDirecta;
+
+    @Value("${app.payments.enabled:false}")
+    private boolean checkoutHabilitado;
+
     // Historial de compras del usuario autenticado
     @GetMapping("/mias")
     public ResponseEntity<List<VentaDTO>> obtenerMisVentas() {
@@ -33,6 +41,10 @@ public class VentaController {
 
     @PostMapping
     public ResponseEntity<VentaDTO> crear(@Valid @RequestBody VentaRequestDTO request) {
+        if (!ventaDirecta || checkoutHabilitado) {
+            throw new PaymentException(HttpStatus.CONFLICT, "REQUERIR_CHECKOUT",
+                    "Confirma la compra desde el carrito con la pasarela de pagos.");
+        }
         return new ResponseEntity<>(ventaService.crear(request), HttpStatus.CREATED);
     }
 }

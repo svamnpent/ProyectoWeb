@@ -51,7 +51,7 @@ Inicio filtra por categoría, nombre o marca sobre los productos ya descargados.
 | PUT    | `/usuarios/{id}`                        | Perfil actualiza los datos de la cuenta propia.                 |
 | GET    | `/ventas/mias`                          | Perfil carga el historial de compras.                           |
 | GET    | `/ventas/{id}`                          | Pedido recupera la compra por su ID.                            |
-| POST   | `/ventas`                               | Carrito confirma la compra y abre el pedido creado.             |
+| POST   | `/pagos/checkout`                       | El carrito confirma el pago de prueba y abre el pedido creado.  |
 
 ## Acceso a la tienda y al back-office
 

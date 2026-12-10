@@ -13,6 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -52,8 +53,23 @@ class DemoDataSeederTest {
         seeder.run(null);
 
         verifyNoInteractions(etiquetaRepository, productoRepository, usuarioRepository,
-                perfilRepository, ventaRepository, passwordEncoder);
+                perfilRepository, passwordEncoder);
+        verify(ventaRepository).findByNumeroOrden("DEMO-0001");
         verify(categoriaRepository, never()).saveAll(any());
+    }
+
+    @Test
+    void completaImagenesSoloEnElCatalogoDemoExistente() {
+        when(categoriaRepository.count()).thenReturn(5L);
+        var comprador = Usuario.builder().email("maria.quispe@demo.local").build();
+        when(ventaRepository.findByNumeroOrden("DEMO-0001"))
+                .thenReturn(Optional.of(Venta.builder().usuario(comprador).build()));
+
+        seeder.run(null);
+
+        verify(productoRepository, times(16)).completarImagenVacia(anyString(), startsWith("/catalogo-demo/v1/"));
+        verify(productoRepository, never()).saveAll(any());
+        verify(ventaRepository, never()).saveAll(any());
     }
 
     @Test
@@ -77,7 +93,10 @@ class DemoDataSeederTest {
 
         assertEquals(5, categorias.getValue().size());
         assertEquals(6, etiquetas.getValue().size());
-        assertTrue(productos.getValue().size() >= 15);
+        assertEquals(16, productos.getValue().size());
+        assertEquals(16, productos.getValue().stream().map(Producto::getImagenUrl).distinct().count());
+        assertTrue(productos.getValue().stream().allMatch(p ->
+                p.getImagenUrl().startsWith("/catalogo-demo/v1/") && p.getImagenUrl().endsWith(".webp")));
         assertEquals(5, ventas.getValue().size());
 
         // Usuarios: 3 compradores + 1 trabajador, todos con el password hasheado (nunca en claro)

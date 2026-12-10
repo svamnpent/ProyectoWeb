@@ -14,11 +14,17 @@ import { Inicio } from './inicio';
 const gaming: Categoria = { id: 1, nombre: 'Gaming', descripcion: null };
 const audio: Categoria = { id: 2, nombre: 'Audio', descripcion: null };
 
-const producto = (id: number, nombre: string, categoria: Categoria, stock = 10): Producto => ({
+const producto = (
+  id: number,
+  nombre: string,
+  categoria: Categoria,
+  stock = 10,
+  precio = 100,
+): Producto => ({
   id,
   nombre,
   descripcion: null,
-  precio: 100,
+  precio,
   stock,
   marca: null,
   imagenUrl: null,
@@ -112,5 +118,26 @@ describe('Inicio (catálogo)', () => {
 
     expect(TestBed.inject(CarritoService).cantidadTotal()).toBe(1);
     expect(el.querySelector('.alerta--exito')?.textContent).toContain('Mouse');
+  });
+
+  it('ordena productos por precio y permite limpiar filtros', async () => {
+    await responder([
+      producto(1, 'Mouse', gaming, 10, 150),
+      producto(2, 'Sony WH', audio, 10, 90),
+    ]);
+
+    expect(el.querySelector('.catalogo__resumen')?.textContent).toContain('Mostrando 2 de 2');
+
+    const selector = el.querySelector<HTMLSelectElement>('.catalogo__orden')!;
+    selector.value = 'precio-asc';
+    selector.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+
+    expect(nombres()).toEqual(['Sony WH', 'Mouse']);
+
+    el.querySelector<HTMLButtonElement>('.catalogo__limpiar')?.click();
+    await fixture.whenStable();
+
+    expect(nombres()).toEqual(['Mouse', 'Sony WH']);
   });
 });

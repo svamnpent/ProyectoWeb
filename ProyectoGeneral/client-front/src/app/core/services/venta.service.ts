@@ -2,14 +2,18 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Venta, VentaRequest } from '../models/venta.model';
+import { CheckoutRequest, Venta, VentaRequest } from '../models/venta.model';
 
 @Injectable({ providedIn: 'root' })
 export class VentaService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/ventas`;
 
-  /** Registra la compra. El servidor descuenta el stock y calcula precios y total. */
+  confirmarPago(solicitud: CheckoutRequest): Observable<Venta> {
+    return this.http.post<Venta>(`${environment.apiUrl}/pagos/checkout`, solicitud);
+  }
+
+  /** Registra una venta directa en instalaciones con la ruta heredada habilitada. */
   crear(solicitud: VentaRequest): Observable<Venta> {
     return this.http.post<Venta>(this.apiUrl, solicitud);
   }

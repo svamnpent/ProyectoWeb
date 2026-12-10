@@ -61,10 +61,9 @@ Cualquier otra ruta redirige a `/`.
 ## Carrito y compra
 
 - `CarritoService` guarda el carrito en `localStorage` (`phantom.carrito`) y valida su forma al leerlo.
-- Al abrir `/carrito` se consulta `GET /productos` y se **sincroniza**: se quitan productos eliminados o agotados, se ajustan cantidades al stock y se refrescan precios, avisando al usuario.
+- Al abrir `/carrito` se sincronizan productos, stock y precios. Si hay un pago pendiente de reintento con el mismo carrito, se conserva la clave del intento.
 - Cada línea es un `FormGroup` dentro de un `FormArray`; la cantidad se valida (entera, ≥ 1 y ≤ stock).
-- Comprar envía `POST /ventas` con `{ usuarioId, detalles: [{ productoId, cantidad }] }`. El **precio lo decide el servidor**.
-- `usuarioId` se envía siempre: para TRABAJADOR/ADMIN es obligatorio, o la venta queda anónima (los compradores normales siempre compran a su nombre).
+- El carrito confirma el pago de prueba en `POST /pagos/checkout`. La API toma el comprador del JWT, calcula el importe y devuelve el pedido con su referencia. El contrato y los códigos de error están en la [guía de desarrollo](../docs/DESARROLLO-SOA.md).
 - Si no hay stock suficiente la API responde 400 con el detalle; se muestra y se vuelve a sincronizar el carrito.
 - Sin sesión, "Comprar" lleva a `/login?returnUrl=/carrito` y el carrito se conserva.
 - Tras comprar, el carrito se vacía y se navega a `/pedido/:id`.

@@ -3,7 +3,9 @@ package com.phantom.api.service;
 import com.phantom.api.dto.VentaDTO;
 import com.phantom.api.dto.request.VentaRequestDTO;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.function.Function;
 
 public interface VentaService {
     /** Todas las ventas (uso administrativo). */
@@ -16,6 +18,8 @@ public interface VentaService {
     VentaDTO obtenerPorId(Long id);
 
     VentaDTO crear(VentaRequestDTO request);
+
+    VentaDTO crearConPago(VentaRequestDTO request, Function<BigDecimal, String> autorizar);
 
     /** Elimina la venta y repone el stock de sus productos. */
     void eliminar(Long id);

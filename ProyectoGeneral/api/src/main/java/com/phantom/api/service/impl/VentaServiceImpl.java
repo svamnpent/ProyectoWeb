@@ -75,6 +75,16 @@ public class VentaServiceImpl implements VentaService {
         @Transactional
         @CacheEvict(cacheNames = CacheNames.PRODUCTOS, allEntries = true) // el stock cambia
         public VentaDTO crear(VentaRequestDTO request) {
+                return registrar(request, null);
+        }
+
+        @Override
+        @Transactional
+        public VentaDTO crearConPago(VentaRequestDTO request, Function<BigDecimal, String> autorizar) {
+                return registrar(request, autorizar);
+        }
+
+        private VentaDTO registrar(VentaRequestDTO request, Function<BigDecimal, String> autorizar) {
                 Usuario comprador = resolverComprador(request);
 
                 // Agrupa por producto y actualiza en orden de ID para reducir bloqueos.
@@ -85,7 +95,10 @@ public class VentaServiceImpl implements VentaService {
                                                 Integer::sum,
                                                 TreeMap::new));
 
-                Map<Long, Producto> productos = productoRepository.findAllById(cantidades.keySet()).stream()
+                List<Producto> existencias = autorizar == null
+                                ? productoRepository.findAllById(cantidades.keySet())
+                                : productoRepository.bloquearParaPago(cantidades.keySet());
+                Map<Long, Producto> productos = existencias.stream()
                                 .collect(Collectors.toMap(Producto::getId, Function.identity()));
                 for (Long productoId : cantidades.keySet()) {
                         if (!productos.containsKey(productoId)) {
@@ -132,6 +145,9 @@ public class VentaServiceImpl implements VentaService {
                         throw new StockInsuficienteException(errores);
                 }
 
+                if (autorizar != null) {
+                        venta.setReferenciaPago(autorizar.apply(total));
+                }
                 venta.setTotal(total);
                 venta.setCantidadItems(cantidadItems);
                 return mapToDTO(ventaRepository.save(venta)); // detalles se guardan en cascada
@@ -206,6 +222,7 @@ public class VentaServiceImpl implements VentaService {
                                 .total(venta.getTotal())
                                 .cantidadItems(venta.getCantidadItems())
                                 .numeroOrden(venta.getNumeroOrden())
+                                .referenciaPago(venta.getReferenciaPago())
                                 .usuario(venta.getUsuario() != null
                                                 ? UsuarioMapper.toResumen(venta.getUsuario())
                                                 : null)
